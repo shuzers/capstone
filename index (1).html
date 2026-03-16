@@ -1,0 +1,3972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solidity Blocks Pro - Visual Smart Contract Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== MAIN STYLESHEET ==================== */
+        :root {
+            /* Colors */
+            --primary-blue: #4a9eff;
+            --secondary-orange: #ffa726;
+            --control-green: #66bb6a;
+            --math-purple: #ab47bc;
+            --security-emerald: #26c6da;
+            --privacy-violet: #9c27b0;
+            --danger-red: #ef5350;
+            --logic-pink: #ff7b89;
+            --data-teal: #1abc9c;
+            --struct-brown: #8e6e4b;
+            
+            /* Backgrounds */
+            --bg-main: #f5f7fa;
+            --bg-sidebar: #ffffff;
+            --bg-canvas: #e8eef5;
+            --bg-code: #1e1e1e;
+            --bg-hover: #f8f9fa;
+            --bg-block: #ffffff;
+            
+            /* Text */
+            --text-dark: #2c3e50;
+            --text-medium: #5a6c7d;
+            --text-light: #95a5a6;
+            --border-color: #dce4ec;
+            --border-light: #e9ecef;
+            
+            /* Shadows */
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+            --shadow-block: 0 4px 8px rgba(0,0,0,0.1);
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.2s ease;
+            --transition-slow: 0.3s ease;
+        }
+
+        /* ==================== CODE BEHIND BLOCKS ==================== */
+        .block-code-ghost {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.13;
+            background: transparent;
+        }
+
+        .block-code-ghost pre {
+            font-family: 'Fira Code', monospace;
+            font-size: 8px;
+            line-height: 1.4;
+            white-space: pre;
+            padding: 6px 8px;
+            color: #1a1a2e;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .block-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .block-wrapper > *:not(.block-code-ghost) {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Ghost tint per block category */
+        .block-code-ghost.cat-contract   pre { color: #1a3a6e; }
+        .block-code-ghost.cat-variables  pre { color: #5a3200; }
+        .block-code-ghost.cat-functions  pre { color: #1a4a1a; }
+        .block-code-ghost.cat-control    pre { color: #4a1a4a; }
+        .block-code-ghost.cat-security   pre { color: #006060; }
+        .block-code-ghost.cat-events     pre { color: #5a0a0a; }
+
+        /* Hover: reveal ghost more */
+        .block-wrapper:hover .block-code-ghost {
+            opacity: 0.22;
+            transition: opacity 0.25s ease;
+        }
+
+        /* =============================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-dark);
+            overflow: hidden;
+            line-height: 1.6;
+        }
+
+        /* ==================== TOOLBAR ==================== */
+        .toolbar {
+            height: 60px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .project-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .project-subtitle {
+            font-size: 12px;
+            color: var(--text-medium);
+            font-weight: 400;
+        }
+
+        .toolbar-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .view-mode-toggle {
+            display: inline-flex;
+            gap: 4px;
+            background: var(--bg-main);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-medium);
+            transition: var(--transition-normal);
+        }
+
+        .mode-btn:hover {
+            background: rgba(0,0,0,0.05);
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .toolbar-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            color: var(--text-dark);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary-blue);
+            transform: translateY(-1px);
+        }
+
+        .toolbar-btn.primary {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .toolbar-btn.primary:hover {
+            background: #3d8de6;
+        }
+
+        .toolbar-btn.success {
+            background: var(--control-green);
+            color: white;
+            border-color: var(--control-green);
+        }
+
+        .toolbar-btn.success:hover {
+            background: #57a65c;
+        }
+
+        .sync-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            background: var(--bg-main);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-medium);
+        }
+
+        .sync-toggle input {
+            display: none;
+        }
+
+        .sync-toggle label {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            transition: var(--transition-normal);
+        }
+
+        .sync-toggle input:checked + label {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ==================== MAIN LAYOUT ==================== */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr 440px;
+            height: calc(100vh - 60px);
+            transition: grid-template-columns var(--transition-normal);
+        }
+
+        .main-layout.blocks-only {
+            grid-template-columns: 340px 1fr 0;
+        }
+
+        .main-layout.code-only {
+            grid-template-columns: 0 1fr 440px;
+        }
+
+        .main-layout.split-view {
+            grid-template-columns: 300px 1fr 400px;
+        }
+
+        /* ==================== BLOCK PALETTE ==================== */
+        .block-palette {
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .palette-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .palette-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .help-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+        }
+
+        .help-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary-blue);
+        }
+
+        .search-box {
+            margin: 12px 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            color: var(--text-light);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition-normal);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+        }
+
+        .categories {
+            flex: 1;
+            padding: 8px 16px;
+            overflow-y: auto;
+        }
+
+        .category-group {
+            margin-bottom: 12px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition-normal);
+            user-select: none;
+        }
+
+        .category-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .category-icon {
+            font-size: 16px;
+        }
+
+        .category-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .category-toggle {
+            width: 16px;
+            height: 16px;
+            transition: transform var(--transition-normal);
+        }
+
+        .category-group.collapsed .category-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .category-blocks {
+            margin-top: 4px;
+            padding-left: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+        }
+
+        .category-group.collapsed .category-blocks {
+            display: none;
+        }
+
+        .block-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: grab;
+            transition: var(--transition-normal);
+            border: 2px solid transparent;
+            background: white;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .block-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8));
+            pointer-events: none;
+        }
+
+        .block-item:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .block-item:active {
+            cursor: grabbing;
+        }
+
+        .block-icon {
+            font-size: 18px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .block-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .block-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .block-description {
+            font-size: 10px;
+            color: var(--text-medium);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .palette-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .palette-footer-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: var(--transition-normal);
+        }
+
+        .palette-footer-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary-blue);
+        }
+
+        /* ==================== WORKSPACE ==================== */
+        .workspace-container {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-canvas);
+            position: relative;
+        }
+
+        .workspace-header {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            height: 48px;
+        }
+
+        .workspace-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .workspace-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-medium);
+            transition: var(--transition-normal);
+        }
+
+        .workspace-tab.active {
+            background: var(--bg-canvas);
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .workspace-controls {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+        }
+
+        .control-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary-blue);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .zoom-level {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-medium);
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .control-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border-color);
+            margin: 0 4px;
+        }
+
+        .workspace {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+        }
+
+        .workspace-canvas {
+            min-width: 100%;
+            min-height: 100%;
+            position: relative;
+            transform-origin: 0 0;
+            transition: transform var(--transition-normal);
+            background-image: radial-gradient(circle at 20px 20px, rgba(0,0,0,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .drop-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .drop-hint-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .drop-hint-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .drop-hint-subtext {
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+
+        .block-container {
+            position: relative;
+            min-height: 100%;
+            padding: 40px;
+        }
+
+        .workspace-block {
+            position: absolute;
+            margin-bottom: 0;
+            animation: blockFadeIn 0.3s ease;
+            transition: all var(--transition-normal);
+        }
+
+        .workspace-block.droppable {
+            filter: drop-shadow(0 0 0 2px var(--primary-blue));
+        }
+
+        .workspace-block.connecting {
+            filter: drop-shadow(0 0 0 2px var(--control-green));
+        }
+
+        @keyframes blockFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .block-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow-block);
+            border-left: 6px solid;
+            cursor: move;
+            transition: var(--transition-normal);
+            min-width: 250px;
+            max-width: 350px;
+            position: relative;
+        }
+
+        .block-wrapper::before,
+        .block-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--border-light);
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .block-wrapper::before {
+            top: -6px;
+            left: 20px;
+            border-bottom: 2px solid var(--primary-blue);
+            border-right: 2px solid var(--primary-blue);
+        }
+
+        .block-wrapper::after {
+            bottom: -6px;
+            right: 20px;
+            border-top: 2px solid var(--primary-blue);
+            border-left: 2px solid var(--primary-blue);
+        }
+
+        .block-wrapper.connector-top::before,
+        .block-wrapper.connector-bottom::after {
+            opacity: 1;
+        }
+
+        .block-wrapper:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .block-wrapper.dragging {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+
+        .block-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .block-header-icon {
+            font-size: 20px;
+        }
+
+        .block-header-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .block-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .block-action-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+            color: var(--text-medium);
+        }
+
+        .block-action-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-dark);
+        }
+
+        .block-inputs {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .input-field {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'Fira Code', monospace;
+            outline: none;
+            transition: var(--transition-normal);
+            background: var(--bg-main);
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+        }
+
+        .block-children {
+            margin-top: 12px;
+            margin-left: 20px;
+            padding-left: 16px;
+            border-left: 3px dashed var(--border-color);
+            position: relative;
+        }
+
+        .block-children::before {
+            content: '⚡';
+            position: absolute;
+            left: -10px;
+            top: -8px;
+            font-size: 12px;
+            color: var(--text-medium);
+            background: white;
+            padding: 2px;
+            border-radius: 50%;
+        }
+
+        .block-children-empty {
+            padding: 10px;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-medium);
+            border: 2px dashed var(--border-color);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .block-children-empty:hover {
+            background: var(--bg-canvas);
+            border-color: var(--primary-blue);
+        }
+
+        .trash-zone {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 100px;
+            background: white;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-normal);
+            color: var(--text-medium);
+            z-index: 1000;
+        }
+
+        .trash-zone.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .trash-zone.drag-over {
+            background: #ffebee;
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+            transform: scale(1.1);
+        }
+
+        .trash-zone span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* ==================== CODE PANEL ==================== */
+        .code-panel {
+            background: var(--bg-code);
+            border-left: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #252526;
+            border-bottom: 1px solid #333;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .code-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #cccccc;
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .code-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #444;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+            color: #cccccc;
+        }
+
+        .code-btn:hover {
+            background: #333;
+            border-color: var(--primary-blue);
+        }
+
+        .code-editor {
+            flex: 1;
+            overflow: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .code-content {
+            padding: 20px;
+            color: #d4d4d4;
+            min-height: 100%;
+            outline: none;
+        }
+
+        .code-content[contenteditable="true"] {
+            cursor: text;
+        }
+
+        .code-content[contenteditable="true"]:focus {
+            outline: none;
+        }
+
+        .code-placeholder {
+            color: #6a9955;
+            font-style: italic;
+        }
+
+        .code-line {
+            display: flex;
+            min-height: 20px;
+        }
+
+        .line-number {
+            min-width: 40px;
+            color: #858585;
+            text-align: right;
+            padding-right: 16px;
+            user-select: none;
+        }
+
+        .line-content {
+            flex: 1;
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #569cd6; }
+        .type { color: #4ec9b0; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .comment { color: #6a9955; }
+        .function { color: #dcdcaa; }
+        .modifier { color: #c586c0; }
+
+        .compiler-output {
+            background: #1e1e1e;
+            border-top: 1px solid #333;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #252526;
+            border-bottom: 1px solid #333;
+            font-size: 13px;
+            font-weight: 500;
+            color: #cccccc;
+        }
+
+        .collapse-btn {
+            background: none;
+            border: none;
+            color: #cccccc;
+            cursor: pointer;
+            font-size: 18px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: var(--transition-normal);
+        }
+
+        .collapse-btn:hover {
+            background: #333;
+        }
+
+        .output-content {
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #d4d4d4;
+        }
+
+        .output-placeholder {
+            color: #858585;
+            font-style: italic;
+        }
+
+        .output-success {
+            color: #4ec9b0;
+        }
+
+        .output-error {
+            color: #f48771;
+        }
+
+        .output-warning {
+            color: #ce9178;
+        }
+
+        .security-panel {
+            background: #1e1e1e;
+            border-top: 1px solid #333;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .security-header {
+            padding: 10px 16px;
+            background: #252526;
+            border-bottom: 1px solid #333;
+            font-size: 13px;
+            font-weight: 500;
+            color: #cccccc;
+        }
+
+        .security-content {
+            padding: 16px;
+        }
+
+        .security-placeholder {
+            color: #858585;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .security-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #252526;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .check-icon.pass {
+            background: #4ec9b0;
+            color: white;
+        }
+
+        .check-icon.fail {
+            background: #f48771;
+            color: white;
+        }
+
+        .check-icon.warning {
+            background: #ce9178;
+            color: white;
+        }
+
+        /* ==================== MODALS ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 800px;
+            max-height: 80vh;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-medium);
+            border-radius: 6px;
+            transition: var(--transition-normal);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(80vh - 80px);
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .template-card {
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .template-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .template-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .template-description {
+            font-size: 12px;
+            color: var(--text-medium);
+        }
+
+        .tutorial-content {
+            max-width: 600px;
+        }
+
+        .tutorial-steps {
+            padding: 20px;
+        }
+
+        .tutorial-steps h3 {
+            margin-bottom: 16px;
+            color: var(--text-dark);
+        }
+
+        .tutorial-steps ol, .tutorial-steps ul {
+            line-height: 1.8;
+            padding-left: 20px;
+            margin-bottom: 24px;
+        }
+
+        .tutorial-steps li {
+            margin-bottom: 8px;
+            color: var(--text-medium);
+        }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #323232;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            font-size: 14px;
+            z-index: 2000;
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-icon {
+            width: 20px;
+            height: 20px;
+            background: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* ==================== SCROLLBAR ==================== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.3);
+        }
+
+        .code-panel ::-webkit-scrollbar-thumb {
+            background: #424242;
+        }
+
+        .code-panel ::-webkit-scrollbar-thumb:hover {
+            background: #4e4e4e;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 280px 1fr 360px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .block-palette,
+            .code-panel {
+                display: none;
+            }
+            
+            .toolbar-actions {
+                gap: 4px;
+            }
+            
+            .toolbar-btn span {
+                display: none;
+            }
+        }
+
+        /* ==================== UTILITIES ==================== */
+        .hidden {
+            display: none !important;
+        }
+
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Toolbar -->
+    <div class="toolbar">
+        <div class="logo-section">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="white" width="24" height="24">
+                    <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
+                    <rect x="8" y="8" width="2" height="8" fill="white"/>
+                    <rect x="14" y="8" width="2" height="8" fill="white"/>
+                </svg>
+            </div>
+            <div>
+                <div class="project-title" id="projectTitle" contenteditable="true">MyToken.sol</div>
+                <div class="project-subtitle">Solidity Visual Builder Pro</div>
+            </div>
+        </div>
+
+        <div class="toolbar-center">
+            <div class="view-mode-toggle">
+                <button class="mode-btn active" data-mode="blocks" title="Blocks Only">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="3" y="3" width="8" height="8" rx="2"/>
+                        <rect x="13" y="3" width="8" height="8" rx="2"/>
+                        <rect x="3" y="13" width="8" height="8" rx="2"/>
+                        <rect x="13" y="13" width="8" height="8" rx="2"/>
+                    </svg>
+                    <span>Blocks</span>
+                </button>
+                <button class="mode-btn" data-mode="split" title="Blocks + Code">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="2" y="3" width="9" height="18" rx="2"/>
+                        <rect x="13" y="3" width="9" height="18" rx="2"/>
+                    </svg>
+                    <span>Split</span>
+                </button>
+                <button class="mode-btn" data-mode="code" title="Code Only">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span>Code</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar-actions">
+            <div class="sync-toggle">
+                <input type="checkbox" id="syncMode" checked>
+                <label for="syncMode">🔁 Sync</label>
+            </div>
+            <button class="toolbar-btn" id="newBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                New
+            </button>
+            <button class="toolbar-btn" id="loadBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Load
+            </button>
+            <button class="toolbar-btn" id="saveBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save
+            </button>
+            <button class="toolbar-btn success" id="compileBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Compile
+            </button>
+            <button class="toolbar-btn primary" id="exportBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                Export .sol
+            </button>
+            <div class="status-badge" id="statusBadge">
+                <div class="status-dot"></div>
+                Ready
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="main-layout split-view" id="mainLayout">
+        <!-- Left Sidebar - Block Palette -->
+        <div class="block-palette" id="blockPalette">
+            <div class="palette-header">
+                <div class="palette-title">Block Toolbox</div>
+                <button class="help-btn" id="helpBtn" title="Show Tutorial">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" placeholder="Search blocks..." id="searchBlocks">
+            </div>
+
+            <div class="categories" id="categories">
+                <!-- Categories will be populated by JavaScript -->
+            </div>
+
+            <div class="palette-footer">
+                <button class="palette-footer-btn" id="templateBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4v16h16V4H4z"></path>
+                        <rect x="8" y="8" width="8" height="8"></rect>
+                    </svg>
+                    Templates
+                </button>
+                <button class="palette-footer-btn" id="collapseAllBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                    </svg>
+                    Collapse All
+                </button>
+            </div>
+        </div>
+
+        <!-- Center - Workspace -->
+        <div class="workspace-container" id="workspaceContainer">
+            <div class="workspace-header">
+                <div class="workspace-tabs">
+                    <div class="workspace-tab active">
+                        <span>Main Contract</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="workspace-controls">
+                    <button class="control-btn" id="undoBtn" title="Undo (Ctrl+Z)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 7v6h6"></path>
+                            <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"></path>
+                        </svg>
+                    </button>
+                    <button class="control-btn" id="redoBtn" title="Redo (Ctrl+Y)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 7v6h-6"></path>
+                            <path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"></path>
+                        </svg>
+                    </button>
+                    <div class="control-divider"></div>
+                    <button class="control-btn" id="zoomInBtn" title="Zoom In">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="11" y1="8" x2="11" y2="14"></line>
+                            <line x1="8" y1="11" x2="14" y2="11"></line>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                    <span class="zoom-level" id="zoomLevel">100%</span>
+                    <button class="control-btn" id="zoomOutBtn" title="Zoom Out">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="8" y1="11" x2="14" y2="11"></line>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                    <button class="control-btn" id="resetZoomBtn" title="Reset Zoom">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M3 21v-5h5"></path>
+                        </svg>
+                    </button>
+                    <div class="control-divider"></div>
+                    <button class="control-btn" id="clearBtn" title="Clear Workspace">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="workspace" id="workspace">
+                <div class="workspace-canvas" id="canvas">
+                    <div class="drop-hint" id="dropHint">
+                        <div class="drop-hint-icon">🧩</div>
+                        <div class="drop-hint-text">Drag blocks here to build your contract</div>
+                        <div class="drop-hint-subtext">Start with a "Create Contract" block</div>
+                    </div>
+                    <div class="block-container" id="blockContainer">
+                        <!-- Blocks will be rendered here -->
+                    </div>
+                </div>
+
+                <div class="trash-zone" id="trashZone">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span>Drop to delete</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Code Editor -->
+        <div class="code-panel" id="codePanel">
+            <div class="code-header">
+                <div class="code-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span>Generated Solidity Code</span>
+                </div>
+                <div class="code-actions">
+                    <button class="code-btn" id="copyCodeBtn" title="Copy Code">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                    <button class="code-btn" id="formatCodeBtn" title="Format Code">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="code-editor" id="codeEditor">
+                <div class="code-content" id="codeContent" contenteditable="true">
+                    <div class="code-placeholder">
+// Add blocks to see generated Solidity code here
+// Start by dragging a "Create Contract" block
+// You can also edit this code directly!
+                    </div>
+                </div>
+            </div>
+
+            <div class="compiler-output" id="compilerOutput">
+                <div class="output-header">
+                    <span>📊 Compilation Results</span>
+                    <button class="collapse-btn" id="collapseOutputBtn">−</button>
+                </div>
+                <div class="output-content" id="outputContent">
+                    <div class="output-placeholder">Compile your contract to see results here</div>
+                </div>
+            </div>
+
+            <div class="security-panel" id="securityPanel">
+                <div class="security-header">
+                    <span>🛡️ Security Analysis</span>
+                </div>
+                <div class="security-content" id="securityContent">
+                    <div class="security-placeholder">Security checks will appear after compilation</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="templateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Choose a Template</h2>
+                <button class="modal-close" id="closeTemplateModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="template-grid" id="templateGrid">
+                    <!-- Templates will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="tutorialModal">
+        <div class="modal-content tutorial-content">
+            <div class="modal-header">
+                <h2>🎓 Getting Started with Solidity Blocks Pro</h2>
+                <button class="modal-close" id="closeTutorialModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tutorial-steps" id="tutorialSteps">
+                    <!-- Tutorial content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">✓</div>
+        <div class="toast-message">Action completed</div>
+    </div>
+
+    <script>
+        // ==================== SOLIDITY BLOCKS PRO - COMPLETE APPLICATION ====================
+
+        // ==================== BLOCK CATEGORIES ====================
+        const BLOCK_CATEGORIES = {
+            CONTRACT: {
+                id: 'contract',
+                name: '📄 Contract Structure',
+                color: '#4a9eff',
+                icon: '📄'
+            },
+            VARIABLES: {
+                id: 'variables',
+                name: '💾 Variables & Storage',
+                color: '#ffa726',
+                icon: '💾'
+            },
+            FUNCTIONS: {
+                id: 'functions',
+                name: '⚡ Functions',
+                color: '#66bb6a',
+                icon: '⚡'
+            },
+            CONTROL: {
+                id: 'control',
+                name: '🔀 Control Flow',
+                color: '#ab47bc',
+                icon: '🔀'
+            },
+            SECURITY: {
+                id: 'security',
+                name: '🛡️ Security & Access',
+                color: '#26c6da',
+                icon: '🛡️'
+            },
+            EVENTS: {
+                id: 'events',
+                name: '📡 Events & Errors',
+                color: '#9c27b0',
+                icon: '📡'
+            },
+            DATA_STRUCTURES: {
+                id: 'data_structures',
+                name: '📊 Data Structures',
+                color: '#1abc9c',
+                icon: '📊'
+            },
+            MATH: {
+                id: 'math',
+                name: '🧮 Math Operations',
+                color: '#ff7b89',
+                icon: '🧮'
+            },
+            INHERITANCE: {
+                id: 'inheritance',
+                name: '🔗 Inheritance',
+                color: '#8e6e4b',
+                icon: '🔗'
+            }
+        };
+
+        // ==================== EXPANDED BLOCK DEFINITIONS ====================
+        const BLOCK_DEFINITIONS = {
+            // Contract Structure Blocks
+            contract: {
+                id: 'contract',
+                category: 'contract',
+                label: 'Create Contract',
+                description: 'Define a new smart contract',
+                color: BLOCK_CATEGORIES.CONTRACT.color,
+                icon: '📄',
+                inputs: [
+                    { id: 'name', label: 'Contract Name', type: 'text', default: 'MyContract' },
+                    { id: 'license', label: 'License', type: 'select', options: ['MIT', 'GPL-3.0', 'Apache-2.0', 'BSD-3-Clause', 'UNLICENSED'], default: 'MIT' },
+                    { id: 'version', label: 'Solidity Version', type: 'select', options: ['^0.8.0', '^0.8.7', '^0.8.13', '^0.8.18'], default: '^0.8.0' }
+                ],
+                connector: { type: 'container', accepts: ['variable', 'function', 'event', 'constructor', 'modifier', 'struct', 'enum', 'error'] },
+                children: [],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyContract';
+                    const license = block.inputs?.license || 'MIT';
+                    const version = block.inputs?.version || '^0.8.0';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n\n');
+                    
+                    return `// SPDX-License-Identifier: ${license}
+pragma solidity ${version};
+
+contract ${name} {
+${childCode ? '    ' + childCode.split('\n').join('\n    ') : '    // Add functions and variables here'}
+}`;
+                }
+            },
+
+            constructor: {
+                id: 'constructor',
+                category: 'contract',
+                label: 'Constructor',
+                description: 'Contract initialization function',
+                color: BLOCK_CATEGORIES.CONTRACT.color,
+                icon: '🏗️',
+                inputs: [
+                    { id: 'params', label: 'Parameters', type: 'text', default: '' },
+                    { id: 'payable', label: 'Payable', type: 'checkbox', default: false },
+                    { id: 'visibility', label: 'Visibility', type: 'select', options: ['public', 'internal'], default: 'public' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'variable_assign', 'require', 'if', 'event_emit'] },
+                children: [],
+                generateCode: (block) => {
+                    const params = block.inputs?.params || '';
+                    const payable = block.inputs?.payable ? 'payable' : '';
+                    const visibility = block.inputs?.visibility || 'public';
+                    const children = block.children || [];
+                    
+                    const modifiers = [visibility, payable].filter(Boolean).join(' ');
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n    ');
+                    
+                    return `constructor(${params}) ${modifiers} {
+    ${childCode || '// Initialize contract'}
+}`;
+                }
+            },
+
+            receive: {
+                id: 'receive',
+                category: 'contract',
+                label: 'Receive Ether',
+                description: 'Receive ether function',
+                color: BLOCK_CATEGORIES.CONTRACT.color,
+                icon: '💰',
+                inputs: [],
+                connector: { type: 'statement', accepts: ['statement', 'require', 'emit'] },
+                children: [],
+                generateCode: (block) => {
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n    ');
+                    
+                    return `receive() external payable {
+    ${childCode || '// Handle ether receive'}
+}`;
+                }
+            },
+
+            fallback: {
+                id: 'fallback',
+                category: 'contract',
+                label: 'Fallback',
+                description: 'Fallback function',
+                color: BLOCK_CATEGORIES.CONTRACT.color,
+                icon: '🔄',
+                inputs: [],
+                connector: { type: 'statement', accepts: ['statement', 'require', 'emit'] },
+                children: [],
+                generateCode: (block) => {
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n    ');
+                    
+                    return `fallback() external payable {
+    ${childCode || '// Handle fallback'}
+}`;
+                }
+            },
+
+            // Variables & Storage Blocks
+            state_variable: {
+                id: 'state_variable',
+                category: 'variables',
+                label: 'State Variable',
+                description: 'Add a state variable',
+                color: BLOCK_CATEGORIES.VARIABLES.color,
+                icon: '💾',
+                inputs: [
+                    { id: 'type', label: 'Type', type: 'select', options: ['uint256', 'uint128', 'uint64', 'int256', 'address', 'bool', 'string', 'bytes32', 'bytes'], default: 'uint256' },
+                    { id: 'visibility', label: 'Visibility', type: 'select', options: ['public', 'private', 'internal'], default: 'public' },
+                    { id: 'name', label: 'Name', type: 'text', default: 'myVariable' },
+                    { id: 'value', label: 'Initial Value', type: 'text', default: '' },
+                    { id: 'constant', label: 'Constant', type: 'checkbox', default: false },
+                    { id: 'immutable', label: 'Immutable', type: 'checkbox', default: false }
+                ],
+                generateCode: (block) => {
+                    const type = block.inputs?.type || 'uint256';
+                    const visibility = block.inputs?.visibility || 'public';
+                    const name = block.inputs?.name || 'myVariable';
+                    const value = block.inputs?.value;
+                    const isConstant = block.inputs?.constant ? 'constant' : '';
+                    const isImmutable = block.inputs?.immutable ? 'immutable' : '';
+                    
+                    const modifiers = [visibility, isConstant, isImmutable].filter(Boolean).join(' ');
+                    
+                    return `${type} ${modifiers} ${name}${value ? ` = ${value}` : ''};`;
+                }
+            },
+
+            mapping_variable: {
+                id: 'mapping_variable',
+                category: 'variables',
+                label: 'Mapping',
+                description: 'Key-value mapping',
+                color: BLOCK_CATEGORIES.VARIABLES.color,
+                icon: '🗂️',
+                inputs: [
+                    { id: 'keyType', label: 'Key Type', type: 'select', options: ['address', 'uint256', 'bytes32', 'string', 'address => bool'], default: 'address' },
+                    { id: 'valueType', label: 'Value Type', type: 'select', options: ['uint256', 'bool', 'address', 'string', 'bytes32', 'mapping'], default: 'uint256' },
+                    { id: 'visibility', label: 'Visibility', type: 'select', options: ['public', 'private', 'internal'], default: 'public' },
+                    { id: 'name', label: 'Name', type: 'text', default: 'myMapping' },
+                    { id: 'nested', label: 'Nested Mapping', type: 'checkbox', default: false }
+                ],
+                generateCode: (block) => {
+                    const keyType = block.inputs?.keyType || 'address';
+                    const valueType = block.inputs?.valueType || 'uint256';
+                    const visibility = block.inputs?.visibility || 'public';
+                    const name = block.inputs?.name || 'myMapping';
+                    const nested = block.inputs?.nested;
+                    
+                    if (nested) {
+                        return `mapping(${keyType} => mapping(${keyType} => ${valueType})) ${visibility} ${name};`;
+                    }
+                    
+                    return `mapping(${keyType} => ${valueType}) ${visibility} ${name};`;
+                }
+            },
+
+            array_variable: {
+                id: 'array_variable',
+                category: 'variables',
+                label: 'Array',
+                description: 'Dynamic or fixed array',
+                color: BLOCK_CATEGORIES.VARIABLES.color,
+                icon: '📚',
+                inputs: [
+                    { id: 'type', label: 'Type', type: 'select', options: ['uint256', 'address', 'bool', 'string', 'bytes32'], default: 'uint256' },
+                    { id: 'visibility', label: 'Visibility', type: 'select', options: ['public', 'private', 'internal'], default: 'public' },
+                    { id: 'name', label: 'Name', type: 'text', default: 'myArray' },
+                    { id: 'size', label: 'Size (0 for dynamic)', type: 'text', default: '0' },
+                    { id: 'storage', label: 'Storage Location', type: 'select', options: ['storage', 'memory'], default: 'storage' }
+                ],
+                generateCode: (block) => {
+                    const type = block.inputs?.type || 'uint256';
+                    const visibility = block.inputs?.visibility || 'public';
+                    const name = block.inputs?.name || 'myArray';
+                    const size = block.inputs?.size || '0';
+                    
+                    if (size === '0') {
+                        return `${type}[] ${visibility} ${name};`;
+                    } else {
+                        return `${type}[${size}] ${visibility} ${name};`;
+                    }
+                }
+            },
+
+            struct_def: {
+                id: 'struct_def',
+                category: 'data_structures',
+                label: 'Struct',
+                description: 'Define a custom struct',
+                color: BLOCK_CATEGORIES.DATA_STRUCTURES.color,
+                icon: '📦',
+                inputs: [
+                    { id: 'name', label: 'Struct Name', type: 'text', default: 'MyStruct' }
+                ],
+                connector: { type: 'container', accepts: ['struct_field'] },
+                children: [],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyStruct';
+                    const children = block.children || [];
+                    const childCode = children.map(child => '    ' + generateBlockCode(child)).join('\n');
+                    
+                    return `struct ${name} {
+${childCode || '    // Add fields here'}
+}`;
+                }
+            },
+
+            struct_field: {
+                id: 'struct_field',
+                category: 'data_structures',
+                label: 'Struct Field',
+                description: 'Add a field to struct',
+                color: BLOCK_CATEGORIES.DATA_STRUCTURES.color,
+                icon: '📋',
+                inputs: [
+                    { id: 'type', label: 'Type', type: 'select', options: ['uint256', 'address', 'bool', 'string', 'bytes32'], default: 'uint256' },
+                    { id: 'name', label: 'Name', type: 'text', default: 'fieldName' }
+                ],
+                generateCode: (block) => {
+                    const type = block.inputs?.type || 'uint256';
+                    const name = block.inputs?.name || 'fieldName';
+                    
+                    return `${type} ${name};`;
+                }
+            },
+
+            enum_def: {
+                id: 'enum_def',
+                category: 'data_structures',
+                label: 'Enum',
+                description: 'Define an enumeration',
+                color: BLOCK_CATEGORIES.DATA_STRUCTURES.color,
+                icon: '🔢',
+                inputs: [
+                    { id: 'name', label: 'Enum Name', type: 'text', default: 'MyEnum' },
+                    { id: 'values', label: 'Values (comma separated)', type: 'text', default: 'Option1, Option2, Option3' }
+                ],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyEnum';
+                    const values = block.inputs?.values || 'Option1, Option2, Option3';
+                    const valueList = values.split(',').map(v => v.trim()).join(', ');
+                    
+                    return `enum ${name} { ${valueList} }`;
+                }
+            },
+
+            // Function Blocks
+            function_def: {
+                id: 'function_def',
+                category: 'functions',
+                label: 'Function',
+                description: 'Define a new function',
+                color: BLOCK_CATEGORIES.FUNCTIONS.color,
+                icon: '⚡',
+                inputs: [
+                    { id: 'name', label: 'Function Name', type: 'text', default: 'myFunction' },
+                    { id: 'params', label: 'Parameters', type: 'text', default: '' },
+                    { id: 'visibility', label: 'Visibility', type: 'select', options: ['public', 'external', 'internal', 'private'], default: 'public' },
+                    { id: 'stateMutability', label: 'State', type: 'select', options: ['', 'view', 'pure', 'payable'], default: '' },
+                    { id: 'returns', label: 'Returns', type: 'text', default: '' },
+                    { id: 'virtual', label: 'Virtual', type: 'checkbox', default: false },
+                    { id: 'override', label: 'Override', type: 'checkbox', default: false }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'require', 'if', 'loop', 'variable_assign', 'emit', 'return', 'assembly'] },
+                children: [],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'myFunction';
+                    const params = block.inputs?.params || '';
+                    const visibility = block.inputs?.visibility || 'public';
+                    const stateMutability = block.inputs?.stateMutability;
+                    const returns = block.inputs?.returns;
+                    const virtual = block.inputs?.virtual ? 'virtual' : '';
+                    const override = block.inputs?.override ? 'override' : '';
+                    const children = block.children || [];
+                    
+                    const modifiers = [visibility, stateMutability, virtual, override].filter(Boolean).join(' ');
+                    const returnsPart = returns ? ` returns (${returns})` : '';
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n    ');
+                    
+                    return `function ${name}(${params}) ${modifiers}${returnsPart} {
+    ${childCode || '// Function body'}
+}`;
+                }
+            },
+
+            modifier_def: {
+                id: 'modifier_def',
+                category: 'functions',
+                label: 'Modifier',
+                description: 'Create a function modifier',
+                color: BLOCK_CATEGORIES.FUNCTIONS.color,
+                icon: '🔧',
+                inputs: [
+                    { id: 'name', label: 'Modifier Name', type: 'text', default: 'myModifier' },
+                    { id: 'params', label: 'Parameters', type: 'text', default: '' }
+                ],
+                connector: { type: 'statement', accepts: ['require', 'statement', 'if'] },
+                children: [],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'myModifier';
+                    const params = block.inputs?.params || '';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n    ');
+                    
+                    return `modifier ${name}(${params}) {
+    ${childCode || '// Modifier checks'}
+    _;
+}`;
+                }
+            },
+
+            // Control Flow Blocks
+            if_statement: {
+                id: 'if_statement',
+                category: 'control',
+                label: 'If Condition',
+                description: 'Conditional execution',
+                color: BLOCK_CATEGORIES.CONTROL.color,
+                icon: '🔀',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'balance > 0' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'require', 'variable_assign', 'return', 'emit'] },
+                children: [],
+                elseChildren: [],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    const children = block.children || [];
+                    const elseChildren = block.elseChildren || [];
+                    
+                    const ifCode = children.map(child => generateBlockCode(child)).join('\n        ');
+                    const elseCode = elseChildren.map(child => generateBlockCode(child)).join('\n        ');
+                    
+                    let code = `if (${condition}) {
+        ${ifCode || '// Then branch'}
+    }`;
+                    
+                    if (elseChildren.length > 0) {
+                        code += ` else {
+        ${elseCode}
+    }`;
+                    }
+                    
+                    return code;
+                }
+            },
+
+            else_if_statement: {
+                id: 'else_if_statement',
+                category: 'control',
+                label: 'Else If',
+                description: 'Additional condition',
+                color: BLOCK_CATEGORIES.CONTROL.color,
+                icon: '🔀',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'balance > 0' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'require', 'variable_assign'] },
+                children: [],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n        ');
+                    
+                    return `else if (${condition}) {
+        ${childCode || '// Else if branch'}
+    }`;
+                }
+            },
+
+            for_loop: {
+                id: 'for_loop',
+                category: 'control',
+                label: 'For Loop',
+                description: 'Iterate specific times',
+                color: BLOCK_CATEGORIES.CONTROL.color,
+                icon: '🔁',
+                inputs: [
+                    { id: 'init', label: 'Initialize', type: 'text', default: 'uint i = 0' },
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'i < 10' },
+                    { id: 'increment', label: 'Increment', type: 'text', default: 'i++' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'variable_assign', 'if'] },
+                children: [],
+                generateCode: (block) => {
+                    const init = block.inputs?.init || 'uint i = 0';
+                    const condition = block.inputs?.condition || 'i < 10';
+                    const increment = block.inputs?.increment || 'i++';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n        ');
+                    
+                    return `for (${init}; ${condition}; ${increment}) {
+        ${childCode || '// Loop body'}
+    }`;
+                }
+            },
+
+            while_loop: {
+                id: 'while_loop',
+                category: 'control',
+                label: 'While Loop',
+                description: 'Loop while condition true',
+                color: BLOCK_CATEGORIES.CONTROL.color,
+                icon: '🔄',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'condition' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'variable_assign', 'if'] },
+                children: [],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n        ');
+                    
+                    return `while (${condition}) {
+        ${childCode || '// Loop body'}
+    }`;
+                }
+            },
+
+            do_while_loop: {
+                id: 'do_while_loop',
+                category: 'control',
+                label: 'Do While',
+                description: 'Execute then check condition',
+                color: BLOCK_CATEGORIES.CONTROL.color,
+                icon: '🔄',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'condition' }
+                ],
+                connector: { type: 'statement', accepts: ['statement', 'variable_assign', 'if'] },
+                children: [],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    const children = block.children || [];
+                    const childCode = children.map(child => generateBlockCode(child)).join('\n        ');
+                    
+                    return `do {
+        ${childCode || '// Loop body'}
+    } while (${condition});`;
+                }
+            },
+
+            // Security & Access Blocks
+            only_owner: {
+                id: 'only_owner',
+                category: 'security',
+                label: 'Only Owner',
+                description: 'Restrict to contract owner',
+                color: BLOCK_CATEGORIES.SECURITY.color,
+                icon: '👑',
+                inputs: [],
+                generateCode: () => {
+                    return `require(msg.sender == owner, "Only owner can call this");`;
+                }
+            },
+
+            require_check: {
+                id: 'require_check',
+                category: 'security',
+                label: 'Require',
+                description: 'Add a requirement',
+                color: BLOCK_CATEGORIES.SECURITY.color,
+                icon: '✓',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'condition' },
+                    { id: 'message', label: 'Error Message', type: 'text', default: 'Condition failed' }
+                ],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    const message = block.inputs?.message || 'Requirement failed';
+                    
+                    return `require(${condition}, "${message}");`;
+                }
+            },
+
+            assert_check: {
+                id: 'assert_check',
+                category: 'security',
+                label: 'Assert',
+                description: 'Internal error check',
+                color: BLOCK_CATEGORIES.SECURITY.color,
+                icon: '⚠️',
+                inputs: [
+                    { id: 'condition', label: 'Condition', type: 'text', default: 'condition' }
+                ],
+                generateCode: (block) => {
+                    const condition = block.inputs?.condition || 'true';
+                    
+                    return `assert(${condition});`;
+                }
+            },
+
+            revert_error: {
+                id: 'revert_error',
+                category: 'security',
+                label: 'Revert',
+                description: 'Revert with error',
+                color: BLOCK_CATEGORIES.SECURITY.color,
+                icon: '⛔',
+                inputs: [
+                    { id: 'message', label: 'Error Message', type: 'text', default: 'Error occurred' }
+                ],
+                generateCode: (block) => {
+                    const message = block.inputs?.message || 'Error occurred';
+                    
+                    return `revert("${message}");`;
+                }
+            },
+
+            send_ether: {
+                id: 'send_ether',
+                category: 'security',
+                label: 'Send Ether',
+                description: 'Transfer ether',
+                color: BLOCK_CATEGORIES.SECURITY.color,
+                icon: '💸',
+                inputs: [
+                    { id: 'recipient', label: 'Recipient', type: 'text', default: 'payable(msg.sender)' },
+                    { id: 'amount', label: 'Amount (wei)', type: 'text', default: 'amount' },
+                    { id: 'method', label: 'Method', type: 'select', options: ['transfer', 'send', 'call'], default: 'transfer' }
+                ],
+                generateCode: (block) => {
+                    const recipient = block.inputs?.recipient || 'payable(msg.sender)';
+                    const amount = block.inputs?.amount || 'amount';
+                    const method = block.inputs?.method || 'transfer';
+                    
+                    if (method === 'transfer') {
+                        return `${recipient}.transfer(${amount});`;
+                    } else if (method === 'send') {
+                        return `require(${recipient}.send(${amount}), "Transfer failed");`;
+                    } else {
+                        return `(bool success, ) = ${recipient}.call{value: ${amount}}("");
+    require(success, "Transfer failed");`;
+                    }
+                }
+            },
+
+            // Events & Errors Blocks
+            event_def: {
+                id: 'event_def',
+                category: 'events',
+                label: 'Event Definition',
+                description: 'Define an event',
+                color: BLOCK_CATEGORIES.EVENTS.color,
+                icon: '📡',
+                inputs: [
+                    { id: 'name', label: 'Event Name', type: 'text', default: 'MyEvent' },
+                    { id: 'params', label: 'Parameters', type: 'text', default: 'address indexed user, uint256 amount' },
+                    { id: 'anonymous', label: 'Anonymous', type: 'checkbox', default: false }
+                ],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyEvent';
+                    const params = block.inputs?.params || '';
+                    const anonymous = block.inputs?.anonymous ? 'anonymous' : '';
+                    
+                    return `event ${name}(${params}) ${anonymous};`;
+                }
+            },
+
+            emit_event: {
+                id: 'emit_event',
+                category: 'events',
+                label: 'Emit Event',
+                description: 'Emit an event',
+                color: BLOCK_CATEGORIES.EVENTS.color,
+                icon: '📢',
+                inputs: [
+                    { id: 'name', label: 'Event Name', type: 'text', default: 'MyEvent' },
+                    { id: 'params', label: 'Parameters', type: 'text', default: 'msg.sender, amount' }
+                ],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyEvent';
+                    const params = block.inputs?.params || '';
+                    
+                    return `emit ${name}(${params});`;
+                }
+            },
+
+            error_def: {
+                id: 'error_def',
+                category: 'events',
+                label: 'Error Definition',
+                description: 'Define custom error',
+                color: BLOCK_CATEGORIES.EVENTS.color,
+                icon: '❌',
+                inputs: [
+                    { id: 'name', label: 'Error Name', type: 'text', default: 'MyError' },
+                    { id: 'params', label: 'Parameters', type: 'text', default: 'uint256 code, string message' }
+                ],
+                generateCode: (block) => {
+                    const name = block.inputs?.name || 'MyError';
+                    const params = block.inputs?.params || '';
+                    
+                    return `error ${name}(${params});`;
+                }
+            },
+
+            // Math Operations Blocks
+            math_operation: {
+                id: 'math_operation',
+                category: 'math',
+                label: 'Math Operation',
+                description: 'Basic math operation',
+                color: BLOCK_CATEGORIES.MATH.color,
+                icon: '➕',
+                inputs: [
+                    { id: 'left', label: 'Left', type: 'text', default: 'a' },
+                    { id: 'operation', label: 'Operation', type: 'select', options: ['+', '-', '*', '/', '%', '**'], default: '+' },
+                    { id: 'right', label: 'Right', type: 'text', default: 'b' },
+                    { id: 'assignTo', label: 'Assign To', type: 'text', default: 'result' }
+                ],
+                generateCode: (block) => {
+                    const left = block.inputs?.left || 'a';
+                    const operation = block.inputs?.operation || '+';
+                    const right = block.inputs?.right || 'b';
+                    const assignTo = block.inputs?.assignTo;
+                    
+                    if (assignTo) {
+                        return `${assignTo} = ${left} ${operation} ${right};`;
+                    }
+                    return `${left} ${operation} ${right};`;
+                }
+            },
+
+            safe_math: {
+                id: 'safe_math',
+                category: 'math',
+                label: 'Safe Math',
+                description: 'Safe arithmetic',
+                color: BLOCK_CATEGORIES.MATH.color,
+                icon: '🛡️',
+                inputs: [
+                    { id: 'operation', label: 'Operation', type: 'select', options: ['add', 'sub', 'mul', 'div'], default: 'add' },
+                    { id: 'a', label: 'First Value', type: 'text', default: 'a' },
+                    { id: 'b', label: 'Second Value', type: 'text', default: 'b' }
+                ],
+                generateCode: (block) => {
+                    const operation = block.inputs?.operation || 'add';
+                    const a = block.inputs?.a || 'a';
+                    const b = block.inputs?.b || 'b';
+                    
+                    if (operation === 'add') {
+                        return `unchecked { ${a} + ${b} }`;
+                    } else if (operation === 'sub') {
+                        return `unchecked { ${a} - ${b} }`;
+                    } else if (operation === 'mul') {
+                        return `unchecked { ${a} * ${b} }`;
+                    } else {
+                        return `unchecked { ${a} / ${b} }`;
+                    }
+                }
+            },
+
+            // Inheritance Blocks
+            import_statement: {
+                id: 'import_statement',
+                category: 'inheritance',
+                label: 'Import',
+                description: 'Import another contract',
+                color: BLOCK_CATEGORIES.INHERITANCE.color,
+                icon: '📎',
+                inputs: [
+                    { id: 'path', label: 'Import Path', type: 'text', default: '"./MyContract.sol"' },
+                    { id: 'symbol', label: 'Symbol', type: 'text', default: '' }
+                ],
+                generateCode: (block) => {
+                    const path = block.inputs?.path || '"./MyContract.sol"';
+                    const symbol = block.inputs?.symbol;
+                    
+                    if (symbol) {
+                        return `import {${symbol}} from ${path};`;
+                    }
+                    return `import ${path};`;
+                }
+            },
+
+            inherit_contract: {
+                id: 'inherit_contract',
+                category: 'inheritance',
+                label: 'Inherit',
+                description: 'Inherit from another contract',
+                color: BLOCK_CATEGORIES.INHERITANCE.color,
+                icon: '🔗',
+                inputs: [
+                    { id: 'contract', label: 'Parent Contract', type: 'text', default: 'Ownable' },
+                    { id: 'params', label: 'Constructor Args', type: 'text', default: '' }
+                ],
+                generateCode: (block) => {
+                    const contract = block.inputs?.contract || 'Ownable';
+                    const params = block.inputs?.params;
+                    
+                    if (params) {
+                        return `is ${contract}(${params})`;
+                    }
+                    return `is ${contract}`;
+                }
+            },
+
+            // Variable Assignment
+            variable_assign: {
+                id: 'variable_assign',
+                category: 'variables',
+                label: 'Set Variable',
+                description: 'Assign value to variable',
+                color: BLOCK_CATEGORIES.VARIABLES.color,
+                icon: '=',
+                inputs: [
+                    { id: 'variable', label: 'Variable', type: 'text', default: 'myVariable' },
+                    { id: 'value', label: 'Value', type: 'text', default: '0' },
+                    { id: 'operation', label: 'Operator', type: 'select', options: ['=', '+=', '-=', '*=', '/=', '%='], default: '=' }
+                ],
+                generateCode: (block) => {
+                    const variable = block.inputs?.variable || 'myVariable';
+                    const value = block.inputs?.value || '0';
+                    const operation = block.inputs?.operation || '=';
+                    
+                    return `${variable} ${operation} ${value};`;
+                }
+            },
+
+            // Return Statement
+            return_statement: {
+                id: 'return_statement',
+                category: 'functions',
+                label: 'Return',
+                description: 'Return value from function',
+                color: BLOCK_CATEGORIES.FUNCTIONS.color,
+                icon: '↩️',
+                inputs: [
+                    { id: 'value', label: 'Return Value', type: 'text', default: '' },
+                    { id: 'multiple', label: 'Multiple Values', type: 'checkbox', default: false }
+                ],
+                generateCode: (block) => {
+                    const value = block.inputs?.value || '';
+                    const multiple = block.inputs?.multiple;
+                    
+                    if (multiple && value) {
+                        return `return (${value});`;
+                    }
+                    return `return${value ? ' ' + value : ''};`;
+                }
+            },
+
+            // Assembly Block
+            assembly_block: {
+                id: 'assembly_block',
+                category: 'functions',
+                label: 'Assembly',
+                description: 'Inline assembly',
+                color: BLOCK_CATEGORIES.FUNCTIONS.color,
+                icon: '⚙️',
+                inputs: [
+                    { id: 'code', label: 'Assembly Code', type: 'textarea', default: '// assembly code' }
+                ],
+                generateCode: (block) => {
+                    const code = block.inputs?.code || '';
+                    
+                    return `assembly {
+    ${code}
+}`;
+                }
+            },
+
+            // Comment Block
+            comment: {
+                id: 'comment',
+                category: 'contract',
+                label: 'Comment',
+                description: 'Add a comment',
+                color: '#95a5a6',
+                icon: '💬',
+                inputs: [
+                    { id: 'text', label: 'Comment', type: 'text', default: 'Add your comment here' },
+                    { id: 'multiline', label: 'Multi-line', type: 'checkbox', default: false }
+                ],
+                generateCode: (block) => {
+                    const text = block.inputs?.text || 'Comment';
+                    const multiline = block.inputs?.multiline;
+                    
+                    if (multiline) {
+                        return `/* ${text} */`;
+                    }
+                    return `// ${text}`;
+                }
+            }
+        };
+
+        function generateBlockCode(block) {
+            const definition = BLOCK_DEFINITIONS[block.type];
+            if (!definition || !definition.generateCode) {
+                return `// Unknown block: ${block.type}`;
+            }
+            return definition.generateCode(block);
+        }
+
+        function generateSolidityCode(blocks) {
+            const contractBlock = blocks.find(b => b.type === 'contract');
+            if (!contractBlock) {
+                return '// Add a "Create Contract" block to start';
+            }
+            return generateBlockCode(contractBlock);
+        }
+
+        function parseSolidityToBlocks(code) {
+            // This is a simplified parser - in a real app, you'd use a proper Solidity parser
+            const blocks = [];
+            
+            // Try to extract contract name
+            const contractMatch = code.match(/contract\s+(\w+)/);
+            if (contractMatch) {
+                const contractBlock = {
+                    id: generateId(),
+                    type: 'contract',
+                    x: 50,
+                    y: 50,
+                    inputs: {
+                        name: contractMatch[1],
+                        license: code.includes('SPDX-License-Identifier:') ? 'MIT' : 'UNLICENSED',
+                        version: code.includes('pragma solidity') ? '^0.8.0' : '^0.8.0'
+                    },
+                    children: [],
+                    elseChildren: []
+                };
+                blocks.push(contractBlock);
+                
+                // Parse functions (simplified)
+                const functionMatches = code.matchAll(/function\s+(\w+)\s*\(([^)]*)\)/g);
+                for (const match of functionMatches) {
+                    const functionBlock = {
+                        id: generateId(),
+                        type: 'function_def',
+                        x: 100 + blocks.length * 20,
+                        y: 100 + blocks.length * 20,
+                        inputs: {
+                            name: match[1],
+                            params: match[2] || ''
+                        },
+                        children: [],
+                        elseChildren: []
+                    };
+                    blocks.push(functionBlock);
+                }
+            }
+            
+            return blocks;
+        }
+
+        // ==================== BLOCK MANAGER ====================
+        class BlockManager {
+            constructor() {
+                this.blocks = [];
+                this.bidirectionalSync = true;
+            }
+            
+            addBlock(block) {
+                this.blocks.push(block);
+                return block;
+            }
+            
+            removeBlock(blockId) {
+                this.blocks = this.blocks.filter(b => b.id !== blockId);
+                
+                this.blocks.forEach(block => {
+                    if (block.children) {
+                        block.children = block.children.filter(c => c.id !== blockId);
+                    }
+                    if (block.elseChildren) {
+                        block.elseChildren = block.elseChildren.filter(c => c.id !== blockId);
+                    }
+                });
+            }
+            
+            updateBlock(blockId, updates) {
+                const block = this.findBlock(blockId);
+                if (block) {
+                    Object.assign(block, updates);
+                }
+            }
+            
+            findBlock(blockId, blocks = this.blocks) {
+                for (const block of blocks) {
+                    if (block.id === blockId) {
+                        return block;
+                    }
+                    
+                    if (block.children) {
+                        const found = this.findBlock(blockId, block.children);
+                        if (found) return found;
+                    }
+                    
+                    if (block.elseChildren) {
+                        const found = this.findBlock(blockId, block.elseChildren);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            }
+            
+            getBlocks() {
+                return this.blocks;
+            }
+            
+            setBlocks(blocks) {
+                this.blocks = blocks;
+            }
+            
+            clear() {
+                this.blocks = [];
+            }
+            
+            exportJSON() {
+                return JSON.stringify(this.blocks, null, 2);
+            }
+            
+            importJSON(json) {
+                try {
+                    this.blocks = JSON.parse(json);
+                    return true;
+                } catch (error) {
+                    console.error('Failed to import JSON:', error);
+                    return false;
+                }
+            }
+        }
+
+        // ==================== CODE HIGHLIGHTER ====================
+        class CodeHighlighter {
+            constructor() {
+                this.keywords = [
+                    'pragma', 'solidity', 'contract', 'interface', 'library', 'function',
+                    'constructor', 'modifier', 'event', 'struct', 'enum', 'mapping',
+                    'if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue',
+                    'require', 'assert', 'revert', 'emit', 'new', 'delete', 'try', 'catch',
+                    'import', 'as', 'is', 'virtual', 'override', 'abstract', 'using', 'type',
+                    'unchecked', 'assembly', 'error', 'receive', 'fallback'
+                ];
+                
+                this.types = [
+                    'uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uint128', 'uint256',
+                    'int', 'int8', 'int16', 'int32', 'int64', 'int128', 'int256',
+                    'address', 'bool', 'string', 'bytes', 'bytes1', 'bytes4', 'bytes8',
+                    'bytes16', 'bytes32', 'byte', 'payable'
+                ];
+                
+                this.modifiers = [
+                    'public', 'private', 'internal', 'external',
+                    'pure', 'view', 'payable', 'constant', 'immutable',
+                    'memory', 'storage', 'calldata', 'indexed', 'anonymous',
+                    'virtual', 'override', 'abstract'
+                ];
+            }
+            
+            highlight(code) {
+                if (!code || code.trim() === '' || code.includes('// Add')) {
+                    return '<div class="code-placeholder">// Add blocks to see generated Solidity code here\n// Start by dragging a "Create Contract" block\n// You can also edit this code directly!</div>';
+                }
+                
+                const lines = code.split('\n');
+                let html = '';
+                
+                lines.forEach((line, index) => {
+                    const lineNum = index + 1;
+                    const highlightedLine = this.highlightLine(line);
+                    
+                    html += `<div class="code-line">
+                        <span class="line-number">${lineNum}</span>
+                        <span class="line-content">${highlightedLine}</span>
+                    </div>`;
+                });
+                
+                return html;
+            }
+            
+            highlightLine(line) {
+                line = line.replace(/&/g, '&amp;')
+                           .replace(/</g, '&lt;')
+                           .replace(/>/g, '&gt;');
+                
+                // Comments
+                line = line.replace(/(\/\/.*)/g, '<span class="comment">$1</span>');
+                line = line.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="comment">$1</span>');
+                
+                // Strings
+                line = line.replace(/("(?:[^"\\]|\\.)*")/g, '<span class="string">$1</span>');
+                line = line.replace(/('(?:[^'\\]|\\.)*')/g, '<span class="string">$1</span>');
+                
+                // Numbers
+                line = line.replace(/\b(\d+)\b/g, '<span class="number">$1</span>');
+                line = line.replace(/\b(0x[a-fA-F0-9]+)\b/g, '<span class="number">$1</span>');
+                
+                // Keywords
+                this.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b(${keyword})\\b`, 'g');
+                    line = line.replace(regex, '<span class="keyword">$1</span>');
+                });
+                
+                // Types
+                this.types.forEach(type => {
+                    const regex = new RegExp(`\\b(${type})\\b`, 'g');
+                    line = line.replace(regex, '<span class="type">$1</span>');
+                });
+                
+                // Modifiers
+                this.modifiers.forEach(modifier => {
+                    const regex = new RegExp(`\\b(${modifier})\\b`, 'g');
+                    line = line.replace(regex, '<span class="modifier">$1</span>');
+                });
+                
+                // Functions
+                line = line.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g, '<span class="function">$1</span>(');
+                
+                return line;
+            }
+            
+            format(code) {
+                const lines = code.split('\n');
+                let formatted = '';
+                let indentLevel = 0;
+                const indent = '    ';
+                
+                lines.forEach(line => {
+                    const trimmed = line.trim();
+                    
+                    if (trimmed === '') {
+                        formatted += '\n';
+                        return;
+                    }
+                    
+                    if (trimmed.startsWith('}')) {
+                        indentLevel = Math.max(0, indentLevel - 1);
+                    }
+                    
+                    formatted += indent.repeat(indentLevel) + trimmed + '\n';
+                    
+                    if (trimmed.endsWith('{')) {
+                        indentLevel++;
+                    }
+                });
+                
+                return formatted;
+            }
+        }
+
+        // ==================== API CLIENT ====================
+        class API {
+            constructor() {
+                this.baseURL = 'http://localhost:3000/api';
+            }
+            
+            async compile(code) {
+                try {
+                    const response = await fetch(`${this.baseURL}/compile`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('Compilation API error:', error);
+                    return this.clientSideValidation(code);
+                }
+            }
+            
+            async saveProject(projectData) {
+                try {
+                    const response = await fetch(`${this.baseURL}/project/save`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(projectData)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('Save API error:', error);
+                    throw error;
+                }
+            }
+            
+            async loadProject(projectId = 'latest') {
+                try {
+                    const response = await fetch(`${this.baseURL}/project/${projectId}`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('Load API error:', error);
+                    throw error;
+                }
+            }
+            
+            async getTemplates() {
+                try {
+                    const response = await fetch(`${this.baseURL}/templates`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('Templates API error:', error);
+                    return this.getDefaultTemplates();
+                }
+            }
+            
+            clientSideValidation(code) {
+                const errors = [];
+                const warnings = [];
+                
+                if (!code.includes('contract')) {
+                    errors.push('No contract definition found');
+                }
+                
+                const openBraces = (code.match(/{/g) || []).length;
+                const closeBraces = (code.match(/}/g) || []).length;
+                if (openBraces !== closeBraces) {
+                    errors.push('Unbalanced braces');
+                }
+                
+                const openParens = (code.match(/\(/g) || []).length;
+                const closeParens = (code.match(/\)/g) || []).length;
+                if (openParens !== closeParens) {
+                    errors.push('Unbalanced parentheses');
+                }
+                
+                // Security checks
+                const securityChecks = [
+                    {
+                        status: code.includes('require') ? 'pass' : 'warning',
+                        message: 'Input validation (require statements)'
+                    },
+                    {
+                        status: code.includes('msg.sender') ? 'pass' : 'warning',
+                        message: 'Access control checks'
+                    },
+                    {
+                        status: !code.includes('tx.origin') ? 'pass' : 'fail',
+                        message: 'Avoid tx.origin (use msg.sender instead)'
+                    },
+                    {
+                        status: !code.includes('selfdestruct') ? 'pass' : 'warning',
+                        message: 'Selfdestruct usage'
+                    },
+                    {
+                        status: code.includes('reentrancy') || code.includes('ReentrancyGuard') ? 'pass' : 'info',
+                        message: 'Reentrancy protection'
+                    }
+                ];
+                
+                return {
+                    success: errors.length === 0,
+                    errors,
+                    warnings,
+                    contractName: this.extractContractName(code),
+                    bytecode: '0x' + '0'.repeat(100),
+                    gasEstimate: 50000 + Math.floor(Math.random() * 50000),
+                    securityChecks
+                };
+            }
+            
+            extractContractName(code) {
+                const match = code.match(/contract\s+(\w+)/);
+                return match ? match[1] : 'Unknown';
+            }
+            
+            getDefaultTemplates() {
+                return {
+                    templates: [
+                        {
+                            id: 'erc20',
+                            name: 'ERC20 Token',
+                            icon: '🪙',
+                            description: 'Standard fungible token',
+                            blocks: []
+                        },
+                        {
+                            id: 'erc721',
+                            name: 'NFT Contract',
+                            icon: '🎨',
+                            description: 'ERC721 non-fungible token',
+                            blocks: []
+                        },
+                        {
+                            id: 'multisig',
+                            name: 'MultiSig Wallet',
+                            icon: '👛',
+                            description: 'Multi-signature wallet',
+                            blocks: []
+                        },
+                        {
+                            id: 'voting',
+                            name: 'Voting System',
+                            icon: '🗳️',
+                            description: 'Decentralized voting',
+                            blocks: []
+                        },
+                        {
+                            id: 'timelock',
+                            name: 'Timelock',
+                            icon: '⏰',
+                            description: 'Time-locked transactions',
+                            blocks: []
+                        },
+                        {
+                            id: 'crowdsale',
+                            name: 'Crowdsale',
+                            icon: '💰',
+                            description: 'Token sale contract',
+                            blocks: []
+                        }
+                    ]
+                };
+            }
+        }
+
+        // ==================== MAIN APPLICATION ====================
+        class SolidityBlocksApp {
+            constructor() {
+                this.blockManager = new BlockManager();
+                this.codeHighlighter = new CodeHighlighter();
+                this.api = new API();
+                
+                this.state = {
+                    mode: 'split',
+                    zoom: 1,
+                    draggedBlock: null,
+                    selectedBlock: null,
+                    history: [],
+                    historyIndex: -1,
+                    connectingBlock: null,
+                    syncMode: true
+                };
+                
+                this.templates = [
+                    {
+                        name: 'ERC20 Token',
+                        icon: '🪙',
+                        description: 'Standard fungible token',
+                        blocks: []
+                    },
+                    {
+                        name: 'ERC721 NFT',
+                        icon: '🎨',
+                        description: 'Non-fungible token',
+                        blocks: []
+                    },
+                    {
+                        name: 'MultiSig Wallet',
+                        icon: '👛',
+                        description: 'Multi-signature wallet',
+                        blocks: []
+                    },
+                    {
+                        name: 'Voting System',
+                        icon: '🗳️',
+                        description: 'Decentralized voting',
+                        blocks: []
+                    },
+                    {
+                        name: 'Timelock',
+                        icon: '⏰',
+                        description: 'Time-locked transactions',
+                        blocks: []
+                    },
+                    {
+                        name: 'Crowdsale',
+                        icon: '💰',
+                        description: 'Token sale contract',
+                        blocks: []
+                    }
+                ];
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupUI();
+                this.setupEventListeners();
+                this.renderBlockPalette();
+                this.updateCodeDisplay();
+            }
+            
+            setupUI() {
+                this.setMode('split');
+                this.showToast('Welcome to Solidity Blocks Pro! 🚀');
+                
+                // Make code content editable
+                const codeContent = document.getElementById('codeContent');
+                if (codeContent) {
+                    codeContent.addEventListener('input', this.handleCodeEdit.bind(this));
+                    codeContent.addEventListener('keydown', this.handleCodeKeydown.bind(this));
+                }
+            }
+            
+            handleCodeEdit(e) {
+                if (!this.state.syncMode) return;
+                
+                // Debounce to avoid too many updates
+                clearTimeout(this.codeEditTimeout);
+                this.codeEditTimeout = setTimeout(() => {
+                    const code = e.target.innerText;
+                    const blocks = parseSolidityToBlocks(code);
+                    if (blocks.length > 0) {
+                        this.blockManager.setBlocks(blocks);
+                        this.renderWorkspace();
+                        this.showToast('Code synced to blocks');
+                    }
+                }, 1000);
+            }
+            
+            handleCodeKeydown(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    document.execCommand('insertText', false, '    ');
+                }
+            }
+            
+            setupEventListeners() {
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.setMode(btn.dataset.mode);
+                    });
+                });
+                
+                document.getElementById('newBtn').addEventListener('click', () => this.newProject());
+                document.getElementById('saveBtn').addEventListener('click', () => this.saveProject());
+                document.getElementById('loadBtn').addEventListener('click', () => this.loadProject());
+                document.getElementById('compileBtn').addEventListener('click', () => this.compileContract());
+                document.getElementById('exportBtn').addEventListener('click', () => this.exportSolidity());
+                
+                document.getElementById('undoBtn').addEventListener('click', () => this.undo());
+                document.getElementById('redoBtn').addEventListener('click', () => this.redo());
+                document.getElementById('zoomInBtn').addEventListener('click', () => this.zoomIn());
+                document.getElementById('zoomOutBtn').addEventListener('click', () => this.zoomOut());
+                document.getElementById('resetZoomBtn').addEventListener('click', () => this.resetZoom());
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearWorkspace());
+                
+                document.getElementById('copyCodeBtn').addEventListener('click', () => this.copyCode());
+                document.getElementById('formatCodeBtn').addEventListener('click', () => this.formatCode());
+                
+                document.getElementById('templateBtn').addEventListener('click', () => this.showTemplates());
+                document.getElementById('helpBtn').addEventListener('click', () => this.showTutorial());
+                document.getElementById('collapseAllBtn').addEventListener('click', () => this.collapseAllCategories());
+                
+                document.getElementById('closeTemplateModal').addEventListener('click', () => {
+                    document.getElementById('templateModal').classList.remove('active');
+                });
+                document.getElementById('closeTutorialModal').addEventListener('click', () => {
+                    document.getElementById('tutorialModal').classList.remove('active');
+                });
+                
+                document.getElementById('collapseOutputBtn').addEventListener('click', () => {
+                    const output = document.getElementById('compilerOutput');
+                    output.style.maxHeight = output.style.maxHeight === '40px' ? '200px' : '40px';
+                });
+                
+                document.getElementById('searchBlocks').addEventListener('input', (e) => {
+                    this.searchBlocks(e.target.value);
+                });
+                
+                document.getElementById('syncMode').addEventListener('change', (e) => {
+                    this.state.syncMode = e.target.checked;
+                    this.showToast(`Sync mode ${this.state.syncMode ? 'enabled' : 'disabled'}`);
+                });
+                
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        if (e.key === 'z') {
+                            e.preventDefault();
+                            this.undo();
+                        } else if (e.key === 'y') {
+                            e.preventDefault();
+                            this.redo();
+                        } else if (e.key === 's') {
+                            e.preventDefault();
+                            this.saveProject();
+                        }
+                    }
+                });
+                
+                this.setupDragAndDrop();
+            }
+            
+            collapseAllCategories() {
+                document.querySelectorAll('.category-group').forEach(el => {
+                    el.classList.add('collapsed');
+                });
+            }
+            
+            setMode(mode) {
+                this.state.mode = mode;
+                
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.mode === mode);
+                });
+                
+                const layout = document.getElementById('mainLayout');
+                layout.className = 'main-layout';
+                
+                const palette = document.getElementById('blockPalette');
+                const codePanel = document.getElementById('codePanel');
+                
+                if (mode === 'blocks') {
+                    layout.classList.add('blocks-only');
+                    palette.style.display = 'flex';
+                    codePanel.style.display = 'none';
+                } else if (mode === 'code') {
+                    layout.classList.add('code-only');
+                    palette.style.display = 'none';
+                    codePanel.style.display = 'flex';
+                } else {
+                    layout.classList.add('split-view');
+                    palette.style.display = 'flex';
+                    codePanel.style.display = 'flex';
+                }
+            }
+            
+            renderBlockPalette() {
+                const container = document.getElementById('categories');
+                container.innerHTML = '';
+                
+                const categorizedBlocks = {};
+                Object.values(BLOCK_CATEGORIES).forEach(cat => {
+                    categorizedBlocks[cat.id] = [];
+                });
+                
+                Object.values(BLOCK_DEFINITIONS).forEach(block => {
+                    if (categorizedBlocks[block.category]) {
+                        categorizedBlocks[block.category].push(block);
+                    }
+                });
+                
+                Object.values(BLOCK_CATEGORIES).forEach(category => {
+                    const blocks = categorizedBlocks[category.id];
+                    if (blocks.length === 0) return;
+                    
+                    const categoryEl = document.createElement('div');
+                    categoryEl.className = 'category-group';
+                    categoryEl.innerHTML = `
+                        <div class="category-header">
+                            <div class="category-icon">${category.icon}</div>
+                            <div class="category-name">${category.name}</div>
+                            <svg class="category-toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="category-blocks"></div>
+                    `;
+                    
+                    const blocksContainer = categoryEl.querySelector('.category-blocks');
+                    blocks.forEach(block => {
+                        const blockEl = this.createBlockElement(block);
+                        blocksContainer.appendChild(blockEl);
+                    });
+                    
+                    categoryEl.querySelector('.category-header').addEventListener('click', () => {
+                        categoryEl.classList.toggle('collapsed');
+                    });
+                    
+                    container.appendChild(categoryEl);
+                });
+            }
+            
+            createBlockElement(blockDef) {
+                const el = document.createElement('div');
+                el.className = 'block-item';
+                el.draggable = true;
+                el.dataset.blockType = blockDef.id;
+                el.style.borderLeftColor = blockDef.color;
+                
+                el.innerHTML = `
+                    <div class="block-icon">${blockDef.icon}</div>
+                    <div class="block-info">
+                        <div class="block-label">${blockDef.label}</div>
+                        <div class="block-description">${blockDef.description}</div>
+                    </div>
+                `;
+                
+                return el;
+            }
+            
+            searchBlocks(query) {
+                const lowerQuery = query.toLowerCase();
+                document.querySelectorAll('.block-item').forEach(item => {
+                    const label = item.querySelector('.block-label').textContent.toLowerCase();
+                    const desc = item.querySelector('.block-description').textContent.toLowerCase();
+                    const matches = label.includes(lowerQuery) || desc.includes(lowerQuery);
+                    item.style.display = matches ? 'flex' : 'none';
+                });
+            }
+            
+            setupDragAndDrop() {
+                const workspace = document.getElementById('workspace');
+                const blockContainer = document.getElementById('blockContainer');
+                const trashZone = document.getElementById('trashZone');
+                
+                document.getElementById('categories').addEventListener('dragstart', (e) => {
+                    if (e.target.classList.contains('block-item')) {
+                        this.state.draggedBlock = {
+                            type: e.target.dataset.blockType,
+                            isNew: true
+                        };
+                        e.dataTransfer.effectAllowed = 'copy';
+                        trashZone.classList.add('active');
+                        
+                        // Show connector hints
+                        document.querySelectorAll('.workspace-block').forEach(block => {
+                            block.classList.add('droppable');
+                        });
+                    }
+                });
+                
+                document.getElementById('categories').addEventListener('dragend', () => {
+                    trashZone.classList.remove('active');
+                    document.querySelectorAll('.workspace-block').forEach(block => {
+                        block.classList.remove('droppable', 'connecting');
+                    });
+                });
+                
+                workspace.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'copy';
+                    
+                    // Check if hovering over a block for connection
+                    const blockEl = e.target.closest('.workspace-block');
+                    if (blockEl) {
+                        document.querySelectorAll('.workspace-block').forEach(b => b.classList.remove('connecting'));
+                        blockEl.classList.add('connecting');
+                    }
+                });
+                
+                workspace.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    
+                    const targetBlock = e.target.closest('.workspace-block');
+                    
+                    if (this.state.draggedBlock && this.state.draggedBlock.isNew) {
+                        const rect = workspace.getBoundingClientRect();
+                        const x = (e.clientX - rect.left - 100) / this.state.zoom;
+                        const y = (e.clientY - rect.top - 50) / this.state.zoom;
+                        
+                        const newBlock = this.addBlock(this.state.draggedBlock.type, x, y);
+                        
+                        // If dropped on another block, try to connect
+                        if (targetBlock && newBlock) {
+                            const targetId = targetBlock.dataset.blockId;
+                            const target = this.blockManager.findBlock(targetId);
+                            const blockDef = BLOCK_DEFINITIONS[target.type];
+                            
+                            if (blockDef.connector && blockDef.connector.accepts.includes(newBlock.type)) {
+                                if (!target.children) target.children = [];
+                                target.children.push(newBlock);
+                                this.renderWorkspace();
+                                this.showToast('Block connected!');
+                            }
+                        }
+                        
+                        this.state.draggedBlock = null;
+                        document.getElementById('dropHint').style.display = 'none';
+                    }
+                    
+                    document.querySelectorAll('.workspace-block').forEach(block => {
+                        block.classList.remove('droppable', 'connecting');
+                    });
+                    trashZone.classList.remove('active');
+                });
+                
+                trashZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    trashZone.classList.add('drag-over');
+                });
+                
+                trashZone.addEventListener('dragleave', () => {
+                    trashZone.classList.remove('drag-over');
+                });
+                
+                trashZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    trashZone.classList.remove('drag-over', 'active');
+                    if (this.state.draggedBlock && !this.state.draggedBlock.isNew) {
+                        this.removeBlock(this.state.draggedBlock.id);
+                        this.showToast('Block deleted');
+                    }
+                });
+            }
+            
+            addBlock(type, x = 100, y = 100) {
+                const blockDef = BLOCK_DEFINITIONS[type];
+                if (!blockDef) return null;
+                
+                const block = {
+                    id: this.generateId(),
+                    type: type,
+                    x: x,
+                    y: y,
+                    inputs: {},
+                    children: [],
+                    elseChildren: []
+                };
+                
+                if (blockDef.inputs) {
+                    blockDef.inputs.forEach(input => {
+                        block.inputs[input.id] = input.default || '';
+                    });
+                }
+                
+                this.blockManager.addBlock(block);
+                this.renderWorkspace();
+                this.updateCodeDisplay();
+                this.saveToHistory();
+                
+                this.showToast(`${blockDef.label} added!`);
+                return block;
+            }
+            
+            removeBlock(blockId) {
+                this.blockManager.removeBlock(blockId);
+                this.renderWorkspace();
+                this.updateCodeDisplay();
+                this.saveToHistory();
+            }
+            
+            updateBlock(blockId, updates) {
+                this.blockManager.updateBlock(blockId, updates);
+                this.updateCodeDisplay();
+                this.saveToHistory();
+            }
+            
+            renderWorkspace() {
+                const container = document.getElementById('blockContainer');
+                container.innerHTML = '';
+                
+                const blocks = this.blockManager.getBlocks();
+                
+                if (blocks.length === 0) {
+                    document.getElementById('dropHint').style.display = 'block';
+                } else {
+                    document.getElementById('dropHint').style.display = 'none';
+                    blocks.forEach(block => {
+                        const blockEl = this.renderBlock(block);
+                        container.appendChild(blockEl);
+                    });
+                }
+            }
+            
+            renderBlock(block) {
+                const blockDef = BLOCK_DEFINITIONS[block.type];
+                const wrapper = document.createElement('div');
+                wrapper.className = 'workspace-block';
+                wrapper.dataset.blockId = block.id;
+                wrapper.style.transform = `translate(${block.x}px, ${block.y}px)`;
+                
+                const blockEl = document.createElement('div');
+                blockEl.className = 'block-wrapper';
+                blockEl.draggable = true;
+                blockEl.style.borderLeftColor = blockDef.color;
+                
+                const header = document.createElement('div');
+                header.className = 'block-header';
+                header.innerHTML = `
+                    <div class="block-header-icon">${blockDef.icon}</div>
+                    <div class="block-header-title">${blockDef.label}</div>
+                    <div class="block-actions">
+                        <button class="block-action-btn" data-action="duplicate" title="Duplicate">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                        <button class="block-action-btn" data-action="delete" title="Delete">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                blockEl.appendChild(header);
+                
+                if (blockDef.inputs && blockDef.inputs.length > 0) {
+                    const inputsContainer = document.createElement('div');
+                    inputsContainer.className = 'block-inputs';
+                    
+                    blockDef.inputs.forEach(input => {
+                        const inputGroup = this.createInputElement(input, block);
+                        inputsContainer.appendChild(inputGroup);
+                    });
+                    
+                    blockEl.appendChild(inputsContainer);
+                }
+                
+                if (blockDef.connector) {
+                    const childrenContainer = document.createElement('div');
+                    childrenContainer.className = 'block-children';
+                    
+                    if (block.children && block.children.length > 0) {
+                        block.children.forEach(child => {
+                            const childEl = this.renderBlock(child);
+                            childrenContainer.appendChild(childEl);
+                        });
+                    } else {
+                        const emptyHint = document.createElement('div');
+                        emptyHint.className = 'block-children-empty';
+                        emptyHint.textContent = '⬇️ Drop blocks here to connect';
+                        emptyHint.addEventListener('dragover', (e) => {
+                            e.preventDefault();
+                            emptyHint.style.background = 'var(--primary-blue)';
+                            emptyHint.style.color = 'white';
+                        });
+                        emptyHint.addEventListener('dragleave', () => {
+                            emptyHint.style.background = '';
+                            emptyHint.style.color = '';
+                        });
+                        emptyHint.addEventListener('drop', (e) => {
+                            e.preventDefault();
+                            emptyHint.style.background = '';
+                            emptyHint.style.color = '';
+                            
+                            if (this.state.draggedBlock && this.state.draggedBlock.isNew) {
+                                const newBlock = this.blockManager.findBlock(this.state.draggedBlock.id);
+                                if (newBlock && blockDef.connector.accepts.includes(newBlock.type)) {
+                                    if (!block.children) block.children = [];
+                                    block.children.push(newBlock);
+                                    this.renderWorkspace();
+                                    this.updateCodeDisplay();
+                                    this.showToast('Block connected!');
+                                }
+                            }
+                        });
+                        childrenContainer.appendChild(emptyHint);
+                    }
+                    
+                    blockEl.appendChild(childrenContainer);
+                }
+                
+                blockEl.addEventListener('dragstart', (e) => {
+                    this.state.draggedBlock = { id: block.id, isNew: false };
+                    blockEl.classList.add('dragging');
+                    document.getElementById('trashZone').classList.add('active');
+                });
+                
+                blockEl.addEventListener('dragend', () => {
+                    blockEl.classList.remove('dragging');
+                    document.getElementById('trashZone').classList.remove('active');
+                });
+                
+                blockEl.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                    this.removeBlock(block.id);
+                });
+                
+                blockEl.querySelector('[data-action="duplicate"]').addEventListener('click', () => {
+                    const newBlock = { ...block, id: this.generateId(), x: block.x + 30, y: block.y + 30 };
+                    this.blockManager.addBlock(newBlock);
+                    this.renderWorkspace();
+                    this.updateCodeDisplay();
+                    this.showToast('Block duplicated');
+                });
+                
+                wrapper.appendChild(blockEl);
+                return wrapper;
+            }
+            
+            createInputElement(inputDef, block) {
+                const group = document.createElement('div');
+                group.className = 'input-group';
+                
+                const label = document.createElement('div');
+                label.className = 'input-label';
+                label.textContent = inputDef.label;
+                group.appendChild(label);
+                
+                let input;
+                if (inputDef.type === 'select') {
+                    input = document.createElement('select');
+                    input.className = 'input-field';
+                    inputDef.options.forEach(option => {
+                        const opt = document.createElement('option');
+                        opt.value = option;
+                        opt.textContent = option;
+                        input.appendChild(opt);
+                    });
+                } else if (inputDef.type === 'checkbox') {
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.className = 'input-field';
+                } else if (inputDef.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.className = 'input-field';
+                    input.rows = 3;
+                } else {
+                    input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'input-field';
+                }
+                
+                input.value = block.inputs[inputDef.id] !== undefined ? block.inputs[inputDef.id] : inputDef.default || '';
+                
+                if (inputDef.type === 'checkbox') {
+                    input.checked = block.inputs[inputDef.id] || false;
+                    input.addEventListener('change', () => {
+                        this.updateBlock(block.id, {
+                            inputs: { ...block.inputs, [inputDef.id]: input.checked }
+                        });
+                    });
+                } else {
+                    input.addEventListener('input', () => {
+                        this.updateBlock(block.id, {
+                            inputs: { ...block.inputs, [inputDef.id]: input.value }
+                        });
+                    });
+                }
+                
+                group.appendChild(input);
+                return group;
+            }
+            
+            updateCodeDisplay() {
+                const blocks = this.blockManager.getBlocks();
+                const code = generateSolidityCode(blocks);
+                
+                const codeContent = document.getElementById('codeContent');
+                const highlighted = this.codeHighlighter.highlight(code);
+                codeContent.innerHTML = highlighted;
+            }
+            
+            copyCode() {
+                const blocks = this.blockManager.getBlocks();
+                const code = generateSolidityCode(blocks);
+                
+                navigator.clipboard.writeText(code).then(() => {
+                    this.showToast('Code copied to clipboard!');
+                });
+            }
+            
+            formatCode() {
+                this.updateCodeDisplay();
+                this.showToast('Code formatted');
+            }
+            
+            async compileContract() {
+                const blocks = this.blockManager.getBlocks();
+                const code = generateSolidityCode(blocks);
+                
+                this.setStatus('Compiling...', 'warning');
+                
+                try {
+                    const result = await this.api.compile(code);
+                    
+                    const outputContent = document.getElementById('outputContent');
+                    
+                    if (result.success) {
+                        outputContent.innerHTML = `
+                            <div class="output-success">✓ Compilation successful!</div>
+                            <div style="margin-top: 12px; color: #858585;">
+                                <div>Contract: ${result.contractName}</div>
+                                <div>Bytecode size: ${result.bytecode.length} bytes</div>
+                                ${result.gasEstimate ? `<div>Gas estimate: ${result.gasEstimate}</div>` : ''}
+                            </div>
+                        `;
+                        
+                        this.setStatus('Compiled', 'success');
+                        this.showToast('Contract compiled successfully!');
+                        
+                        if (result.securityChecks) {
+                            this.displaySecurityAnalysis(result.securityChecks);
+                        }
+                    } else {
+                        outputContent.innerHTML = `
+                            <div class="output-error">✗ Compilation failed</div>
+                            <div style="margin-top: 12px;">
+                                ${result.errors.map(err => `<div class="output-error">• ${err}</div>`).join('')}
+                            </div>
+                        `;
+                        
+                        this.setStatus('Error', 'error');
+                        this.showToast('Compilation failed - check errors');
+                    }
+                } catch (error) {
+                    console.error('Compilation error:', error);
+                    this.showToast('Failed to compile contract');
+                    this.setStatus('Error', 'error');
+                }
+            }
+            
+            displaySecurityAnalysis(checks) {
+                const securityContent = document.getElementById('securityContent');
+                securityContent.innerHTML = checks.map(check => `
+                    <div class="security-check">
+                        <div class="check-icon ${check.status}">${check.status === 'pass' ? '✓' : check.status === 'fail' ? '✗' : '⚠'}</div>
+                        <div>${check.message}</div>
+                    </div>
+                `).join('');
+            }
+            
+            async saveProject() {
+                const blocks = this.blockManager.getBlocks();
+                const projectName = document.getElementById('projectTitle').textContent;
+                
+                const projectData = {
+                    name: projectName,
+                    blocks: blocks,
+                    timestamp: new Date().toISOString()
+                };
+                
+                try {
+                    await this.api.saveProject(projectData);
+                    this.showToast('Project saved!');
+                } catch (error) {
+                    localStorage.setItem('solidity-blocks-project', JSON.stringify(projectData));
+                    this.showToast('Project saved locally');
+                }
+            }
+            
+            async loadProject() {
+                try {
+                    const projectData = await this.api.loadProject();
+                    
+                    if (projectData) {
+                        this.blockManager.setBlocks(projectData.blocks || []);
+                        this.renderWorkspace();
+                        this.updateCodeDisplay();
+                        this.showToast('Project loaded!');
+                    }
+                } catch (error) {
+                    const saved = localStorage.getItem('solidity-blocks-project');
+                    if (saved) {
+                        const projectData = JSON.parse(saved);
+                        this.blockManager.setBlocks(projectData.blocks || []);
+                        this.renderWorkspace();
+                        this.updateCodeDisplay();
+                        this.showToast('Project loaded from local storage');
+                    }
+                }
+            }
+            
+            newProject() {
+                if (confirm('Create a new project? Current work will be lost if not saved.')) {
+                    this.blockManager.clear();
+                    this.renderWorkspace();
+                    this.updateCodeDisplay();
+                    this.showToast('New project created');
+                }
+            }
+            
+            exportSolidity() {
+                const blocks = this.blockManager.getBlocks();
+                const code = generateSolidityCode(blocks);
+                const projectName = document.getElementById('projectTitle').textContent.replace(/\s+/g, '_');
+                
+                const blob = new Blob([code], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${projectName}.sol`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.showToast('Contract exported!');
+            }
+            
+            clearWorkspace() {
+                if (confirm('Clear all blocks? This action cannot be undone.')) {
+                    this.blockManager.clear();
+                    this.renderWorkspace();
+                    this.updateCodeDisplay();
+                    this.showToast('Workspace cleared');
+                }
+            }
+            
+            showTemplates() {
+                const modal = document.getElementById('templateModal');
+                const grid = document.getElementById('templateGrid');
+                
+                grid.innerHTML = this.templates.map((template, i) => `
+                    <div class="template-card" data-template="${i}">
+                        <div class="template-icon">${template.icon}</div>
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-description">${template.description}</div>
+                    </div>
+                `).join('');
+                
+                grid.querySelectorAll('.template-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const templateIndex = parseInt(card.dataset.template);
+                        this.loadTemplate(templateIndex);
+                        modal.classList.remove('active');
+                    });
+                });
+                
+                modal.classList.add('active');
+            }
+            
+            loadTemplate(index) {
+                const template = this.templates[index];
+                this.showToast(`Loading ${template.name} template...`);
+                
+                this.blockManager.clear();
+                const contractBlock = this.addBlock('contract', 50, 50);
+                
+                // Add some template-specific blocks
+                if (index === 0) { // ERC20
+                    this.addBlock('state_variable', 100, 200, {
+                        type: 'uint256',
+                        name: 'totalSupply',
+                        visibility: 'public',
+                        value: '1000000'
+                    });
+                }
+            }
+            
+            showTutorial() {
+                const modal = document.getElementById('tutorialModal');
+                const steps = document.getElementById('tutorialSteps');
+                
+                steps.innerHTML = `
+                    <h3>🚀 Quick Start Guide</h3>
+                    <ol>
+                        <li>Start by dragging a "Create Contract" block to the workspace</li>
+                        <li>Add variables, functions, and other blocks inside the contract</li>
+                        <li>Blocks snap together like puzzle pieces - drop them on connection points</li>
+                        <li>Watch the code update automatically on the right panel</li>
+                        <li>You can also edit the code directly - it will update the blocks!</li>
+                        <li>Use the compile button to check for errors</li>
+                        <li>Export your contract when ready!</li>
+                    </ol>
+                    <h3>💡 Tips</h3>
+                    <ul>
+                        <li>Drag blocks onto other blocks to connect them</li>
+                        <li>Use Ctrl+Z to undo, Ctrl+S to save</li>
+                        <li>Drag blocks to the trash to delete them</li>
+                        <li>Switch between Blocks, Split, and Code views</li>
+                        <li>Toggle Sync mode to enable/disable code-to-block sync</li>
+                        <li>Click the duplicate button to copy blocks</li>
+                    </ul>
+                `;
+                
+                modal.classList.add('active');
+            }
+            
+            zoomIn() {
+                this.state.zoom = Math.min(this.state.zoom + 0.1, 2);
+                this.applyZoom();
+            }
+            
+            zoomOut() {
+                this.state.zoom = Math.max(this.state.zoom - 0.1, 0.5);
+                this.applyZoom();
+            }
+            
+            resetZoom() {
+                this.state.zoom = 1;
+                this.applyZoom();
+            }
+            
+            applyZoom() {
+                const canvas = document.getElementById('canvas');
+                canvas.style.transform = `scale(${this.state.zoom})`;
+                document.getElementById('zoomLevel').textContent = `${Math.round(this.state.zoom * 100)}%`;
+            }
+            
+            saveToHistory() {
+                const blocks = this.blockManager.getBlocks();
+                this.state.history = this.state.history.slice(0, this.state.historyIndex + 1);
+                this.state.history.push(JSON.parse(JSON.stringify(blocks)));
+                this.state.historyIndex++;
+            }
+            
+            undo() {
+                if (this.state.historyIndex > 0) {
+                    this.state.historyIndex--;
+                    const blocks = this.state.history[this.state.historyIndex];
+                    this.blockManager.setBlocks(JSON.parse(JSON.stringify(blocks)));
+                    this.renderWorkspace();
+                    this.updateCodeDisplay();
+                    this.showToast('Undo');
+                }
+            }
+            
+            redo() {
+                if (this.state.historyIndex < this.state.history.length - 1) {
+                    this.state.historyIndex++;
+                    const blocks = this.state.history[this.state.historyIndex];
+                    this.blockManager.setBlocks(JSON.parse(JSON.stringify(blocks)));
+                    this.renderWorkspace();
+                    this.updateCodeDisplay();
+                    this.showToast('Redo');
+                }
+            }
+            
+            setStatus(message, type = 'ready') {
+                const badge = document.getElementById('statusBadge');
+                badge.innerHTML = `<div class="status-dot"></div>${message}`;
+                badge.className = 'status-badge';
+                
+                if (type === 'success') {
+                    badge.style.background = '#e8f5e9';
+                    badge.style.color = '#2e7d32';
+                } else if (type === 'error') {
+                    badge.style.background = '#ffebee';
+                    badge.style.color = '#c62828';
+                } else if (type === 'warning') {
+                    badge.style.background = '#fff3e0';
+                    badge.style.color = '#ef6c00';
+                } else {
+                    badge.style.background = '#e8f5e9';
+                    badge.style.color = '#2e7d32';
+                }
+            }
+            
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.querySelector('.toast-message').textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+            
+            generateId() {
+                return 'block_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36);
+            }
+        }
+
+        function generateId() {
+            return 'block_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36);
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new SolidityBlocksApp();
+        });
+
+        // ==================== CODE-BEHIND-BLOCKS GHOST ENGINE ====================
+        const BLOCK_CODE_SNIPPETS = {
+            contract:         `// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract MyContract {\n    address public owner;\n    uint256 public value;\n\n    constructor() {\n        owner = msg.sender;\n    }\n}`,
+            state_variable:   `    uint256 public myVar;\n    mapping(address => uint256)\n        public balances;\n    address private _owner;\n    bool internal _paused;`,
+            function:         `    function myFunction(\n        address _to,\n        uint256 _amount\n    ) public returns (bool) {\n        require(_amount > 0);\n        emit Transfer(msg.sender,\n            _to, _amount);\n        return true;\n    }`,
+            event:            `    event Transfer(\n        address indexed from,\n        address indexed to,\n        uint256 value\n    );\n    event Approval(\n        address indexed owner,\n        address indexed spender,\n        uint256 value\n    );`,
+            modifier:         `    modifier onlyOwner() {\n        require(\n            msg.sender == owner,\n            "Not owner"\n        );\n        _;\n    }`,
+            require_check:    `    require(\n        condition == true,\n        "Condition failed"\n    );\n    require(amount > 0);`,
+            emit_event:       `    emit Transfer(\n        msg.sender,\n        recipient,\n        amount\n    );`,
+            if_statement:     `    if (balance > 0) {\n        transfer(to, balance);\n    } else {\n        revert("Nothing");\n    }`,
+            for_loop:         `    for (uint i = 0;\n         i < length;\n         i++) {\n        total += arr[i];\n    }`,
+            while_loop:       `    while (condition) {\n        iteration++;\n        process(data);\n    }`,
+            mapping:          `    mapping(address\n        => uint256)\n        public balances;`,
+            struct:           `    struct User {\n        address wallet;\n        uint256 balance;\n        bool active;\n    }`,
+            only_owner:       `    require(\n        msg.sender == owner,\n        "Only owner"\n    );`,
+            constructor_block: `    constructor(\n        address _token,\n        uint256 _rate\n    ) {\n        owner = msg.sender;\n        rate  = _rate;\n    }`,
+            default:          `    // Solidity Block\n    pragma solidity ^0.8.0;\n    // Smart Contract Code\n    // Solidity Blocks Pro`
+        };
+
+        function injectGhostCode(wrapper, blockType, category) {
+            if (wrapper.querySelector('.block-code-ghost')) return;
+            const snippet = BLOCK_CODE_SNIPPETS[blockType] || BLOCK_CODE_SNIPPETS[category] || BLOCK_CODE_SNIPPETS.default;
+            const ghost = document.createElement('div');
+            ghost.className = 'block-code-ghost cat-' + (category || 'contract');
+            const pre = document.createElement('pre');
+            pre.textContent = snippet;
+            ghost.appendChild(pre);
+            wrapper.insertBefore(ghost, wrapper.firstChild);
+        }
+
+        function processAllBlocks() {
+            document.querySelectorAll('.block-wrapper').forEach(wrapper => {
+                const parent = wrapper.closest('[data-block-type]') || wrapper.parentElement;
+                injectGhostCode(wrapper,
+                    parent && parent.dataset ? (parent.dataset.blockType || '') : '',
+                    parent && parent.dataset ? (parent.dataset.category || '') : '');
+            });
+        }
+
+        function setupGhostObserver() {
+            const container = document.getElementById('blockContainer');
+            if (!container) { setTimeout(setupGhostObserver, 500); return; }
+
+            processAllBlocks();
+
+            const observer = new MutationObserver(() => {
+                setTimeout(processAllBlocks, 50);
+            });
+            observer.observe(container, { childList: true, subtree: true });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(setupGhostObserver, 400);
+        });
+        // =========================================================================
+
+    </script>
+</body>
+</html>

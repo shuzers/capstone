@@ -1,0 +1,345 @@
+/* ========================= EDITOR LAYOUT ========================= */
+.editor-root {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+}
+
+/* ── Toolbar ── */
+.toolbar {
+    height: 58px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    z-index: 50;
+}
+
+.toolbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-dark);
+}
+
+.logo-icon {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-name {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .logo-name {
+        display: block;
+    }
+}
+
+.project-title-input {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    background: transparent;
+    transition: all var(--ease);
+    min-width: 120px;
+    max-width: 200px;
+}
+
+.project-title-input:hover {
+    border-color: var(--border);
+    background: var(--bg-hover);
+}
+
+.project-title-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+}
+
+/* View toggle */
+.view-toggle {
+    display: inline-flex;
+    gap: 3px;
+    background: var(--bg-main);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    margin-left: auto;
+}
+
+.view-btn {
+    padding: 5px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-medium);
+    transition: all var(--ease);
+}
+
+.view-btn.active {
+    background: white;
+    color: var(--text-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ── Editor body ── */
+.editor-body {
+    flex: 1;
+    display: grid;
+    overflow: hidden;
+    transition: grid-template-columns 0.25s ease;
+}
+
+.editor-body.view-blocks {
+    grid-template-columns: 1fr 0;
+}
+
+.editor-body.view-split {
+    grid-template-columns: 1.1fr 0.9fr;
+}
+
+.editor-body.view-code {
+    grid-template-columns: 0 1fr;
+}
+
+/* ── Blockly pane ── */
+.blockly-pane {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Override Blockly's default inline-block display */
+.blockly-pane .blocklySvg {
+    position: absolute !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ── Code pane ── */
+.code-pane {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-code);
+    border-left: 1px solid #333;
+    overflow: hidden;
+}
+
+.code-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.code-panel-header {
+    background: #252526;
+    border-bottom: 1px solid #333;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.code-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #cccccc;
+}
+
+.monaco-wrapper {
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.code-panel-bottom {
+    flex-shrink: 0;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #1e1e1e;
+    border-top: 1px solid #333;
+}
+
+.output-details summary {
+    padding: 10px 14px;
+    background: #252526;
+    color: #cccccc;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid #333;
+}
+
+.output-details[open] summary {
+    border-bottom: 1px solid #444;
+}
+
+/* ── Compiler output ── */
+.compiler-output {
+    padding: 12px 14px;
+}
+
+.output-summary {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.out-badge {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.out-badge.ok {
+    background: #1b4332;
+    color: #6ee7b7;
+}
+
+.out-badge.err {
+    background: #450a0a;
+    color: #fca5a5;
+}
+
+.out-badge.warn {
+    background: #451a03;
+    color: #fdba74;
+}
+
+.out-badge.info {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+.out-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 6px 0;
+    border-bottom: 1px solid #2a2a2a;
+    font-size: 12px;
+}
+
+.out-item.error {
+    color: #fca5a5;
+}
+
+.out-item.warning {
+    color: #fdba74;
+}
+
+.out-item.hint {
+    color: #a3a3a3;
+}
+
+.out-code {
+    font-family: 'Fira Code', monospace;
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.out-msg {
+    flex: 1;
+}
+
+.out-line {
+    opacity: 0.5;
+    flex-shrink: 0;
+}
+
+.out-section-title {
+    font-size: 11px;
+    color: #6b7280;
+    margin: 8px 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.output-empty,
+.security-empty {
+    padding: 16px;
+    color: #6b7280;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ── Security panel ── */
+.security-panel-content {
+    padding: 12px 14px;
+}
+
+.security-title {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.security-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.security-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    background: #252526;
+}
+
+.security-check.sc-pass {
+    border-left: 3px solid #4ec9b0;
+    color: #cccccc;
+}
+
+.security-check.sc-fail {
+    border-left: 3px solid #f48771;
+    color: #fca5a5;
+}
+
+.security-check.sc-warning {
+    border-left: 3px solid #ce9178;
+    color: #fdba74;
+}
+
+.security-check.sc-info {
+    border-left: 3px solid #569cd6;
+    color: #a3a3a3;
+}
